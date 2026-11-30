@@ -224,3 +224,4 @@ __marimo__/
 
 # окружение
 .venv-win/
+*.vscode
