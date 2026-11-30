@@ -102,11 +102,6 @@ def create_window():
     steps_label.setWordWrap(True)
     details_layout.addWidget(steps_label)
 
-    source_link = QLabel()
-    source_link.setTextFormat(Qt.TextFormat.RichText)
-    source_link.setOpenExternalLinks(True)
-    details_layout.addWidget(source_link)
-
     back_button.clicked.connect(lambda: pages.setCurrentWidget(results))
 
     product_input = QLineEdit()
@@ -175,6 +170,7 @@ def create_window():
             already_exists.add(key)
 
         product_input.clear()
+        
     def delete_product():
         selected = product_list.selectedItems()
         if not selected:
