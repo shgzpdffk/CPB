@@ -1,4 +1,4 @@
-from local_search import search_recipes
+from recipe_search import search_recipes
 
 
 def validate_recipe(recipe):
