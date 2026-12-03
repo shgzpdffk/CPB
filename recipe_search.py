@@ -1,10 +1,10 @@
 from ranking import rank_recipes
 import sqlite3
 
-SPICES = {
-    "специи",
-    "соль",
-    "морская соль",
+SPICES = {                  #Так как в рецептах в поле ингредиентов указываються различные специи
+    "специи",               #то решил сделать отдельный словарь, на основе которого фильтрация будет
+    "соль",                 #проверять что ингредиент не является специей, то есть будем всегда 
+    "морская соль",         #считать что у польхователя всегда есть нужные специи
     "чесночная соль",
     "чёрный перец",
     "белый перец",
@@ -83,27 +83,34 @@ def search_recipes(request):
     max_cooking_minutes = constraints["max_cooking_minutes"]
     excluded_ingredients = constraints["excluded_ingredients"]
 
+    placeholders = ", ".join("?" for _ in products)
 
-    cursor.execute("""
-        SELECT
-            r.recipe_id,
-            r.title,
-            r.description,
-            r.cooking_time_minutes,
-            p.display_name
-        FROM (
-            SELECT *
-            FROM recipes
-            WHERE cooking_time_minutes IS NOT NULL
-            ORDER BY recipe_id
-            LIMIT 5
-        ) AS r
-        JOIN recipe_ingredients AS ri
-            ON r.recipe_id = ri.recipe_id
+    #в нижеприведенном SQL-запросе называем наши таблицы коротко для удобства обращения к ним
+    #recipes называем как r, это таблица с рецептами
+    #recipe_ingredients называем как ri, это таблица с ингредиентами рецептов
+    #products называем как p, это таблица с продуктами
+    cursor.execute(f"""
+    SELECT
+        r.recipe_id,
+        r.title,
+        r.description,
+        r.cooking_time_minutes,
+        p.display_name
+    FROM recipes AS r
+    JOIN recipe_ingredients AS ri
+        ON r.recipe_id = ri.recipe_id
+    JOIN products AS p
+        ON ri.product_id = p.product_id
+    WHERE r.cooking_time_minutes IS NOT NULL
+    AND r.recipe_id IN (
+        SELECT ri.recipe_id
+        FROM recipe_ingredients AS ri
         JOIN products AS p
             ON ri.product_id = p.product_id
-        ORDER BY r.recipe_id, ri.ingredient_no
-    """)
+        WHERE p.display_name IN ({placeholders})
+    )
+    ORDER BY r.recipe_id, ri.ingredient_no
+""", products)
 
     rows = cursor.fetchall()
 
@@ -127,7 +134,6 @@ def search_recipes(request):
 
     connection.close()
         
-
     result = []
     for recipe in recipes:
         if max_cooking_minutes is not None:
@@ -143,13 +149,12 @@ def search_recipes(request):
             continue
 
         missing = []
-        for ingredient in recipe["ingredients"]:
+        for ingredient in set(recipe["ingredients"]):
             if ingredient.lower() in SPICES:
                 continue
             if ingredient not in products:
                 missing.append(ingredient)
 
-        print(recipe["title"], "Не хватает:", missing)
         if len(missing) > 2:
             continue
 
@@ -165,29 +170,22 @@ def search_recipes(request):
         result.append(recipe)
 
     result = rank_recipes(result)
-    for recipe in result:
-        print(recipe["title"], recipe["missing_count"])
     return {"recipes": result}
 
 request = {
     "products": [
-    "Мука пшеничная",
-    "Вода",
-    "Зелень",
-    "Сыр полутвердый",
-    "Творог",
-    "Орехи грецкие",
-    "Яйцо куриное",
-    "Сметана"
+        "Мука пшеничная",
+        "Вода",
+        "Соль"
     ],
     "preference_text": "",
     "constraints": {
         "dish_name": None,
-        "max_cooking_minutes": None,
-        "excluded_ingredients": []
+        "max_cooking_minutes": 30,
+        "excluded_ingredients": ["Молоко"]
     }
 }
 
 result = search_recipes(request)
 
-print(result)
+print("Количество найденных рецептов:", len(result["recipes"]))
