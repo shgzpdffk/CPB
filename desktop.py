@@ -19,28 +19,6 @@ from PySide6.QtWidgets import (
 )
 
 
-def load_known_products(catalog_path):
-    with catalog_path.open(encoding="utf-8") as catalog_file:
-        catalog = json.load(catalog_file)
-
-    if not isinstance(catalog, dict) or not isinstance(catalog.get("products"), list):
-        raise ValueError("В справочнике products.json нужен список products")
-
-    names = set()
-    for name in catalog["products"]:
-        if not isinstance(name, str):
-            raise ValueError("Названия продуктов в справочнике должны быть строками")
-
-        normalized_name = " ".join(name.split()).casefold()
-        if not normalized_name:
-            raise ValueError("В справочнике найдено пустое название продукта")
-
-        names.add(normalized_name)
-
-    # Сначала распознаём составные названия, затем короткие.
-    return sorted(names, key=lambda name: len(name.split()), reverse=True)
-
-
 def create_window():
     window = QWidget()
     window.setObjectName("recipeWindow")
@@ -124,9 +102,6 @@ def create_window():
     form_layout.addWidget(QLabel("Пожелания по блюдам"))
     form_layout.addWidget(wish_input)
     form_layout.addWidget(search_button)
-
-    catalog_path = Path(__file__).with_name("products.json")
-    known_products = load_known_products(catalog_path)
 
     def add_product():
         already_exists = set()
