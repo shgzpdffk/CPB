@@ -31,7 +31,9 @@ def search_recipes(request):
         r.title,
         r.description,
         r.cooking_time_minutes,
-        p.display_name
+        p.display_name,
+        ri.source_name,
+        ri.quantity_raw
     FROM recipes AS r
     JOIN recipe_ingredients AS ri
         ON r.recipe_id = ri.recipe_id
@@ -64,7 +66,11 @@ def search_recipes(request):
                 "ingredients": []
             }
 
-        recipes[recipe_id]["ingredients"].append(row[4])
+        recipes[recipe_id]["ingredients"].append({
+            "name": row[5],
+            "count": row[6],
+            "display_name": row[4]
+            })
 
     recipes = list(recipes.values())
 
@@ -78,37 +84,58 @@ def search_recipes(request):
 
         flag = False
         for ingredients in excluded_ingredients:
-            if ingredients in recipe["ingredients"]:
+            if ingredients.strip().lower() in [item["display_name"].strip().lower() for item in recipe["ingredients"]]:
                 flag = True
                 break
         if flag:
             continue
 
         missing = []
-        for ingredient in set(recipe["ingredients"]):
+        ingredients_names = {
+            ingredient["display_name"] for ingredient in recipe["ingredients"]
+        }
+        for ingredient in ingredients_names:
             if ingredient.strip().lower() in SPICES:
                 continue
-            if ingredient not in products:
+            if ingredient.strip().lower() not in [product.strip().lower() for product in products]:
                 missing.append(ingredient)
+
 
         if len(missing) > 2:
             continue
 
         has_product = False
         for product in products:
-            if product in recipe["ingredients"]:
+            if product.strip().lower() in [item["display_name"].strip().lower() for item in recipe["ingredients"]]:
                 has_product = True
                 break
         if not has_product: 
             continue
 
         recipe["missing_count"] = len(missing)
+        recipe["missing_required"] = missing
         result.append(recipe)
 
     result = rank_recipes(result)
-    if result:
-        print(result[0])
-        print(type(result[0]))
-        print(result[0].keys())
+    for recipe in result:
+        recipe["ingredients"] = [
+            {
+                "name": ingredient["name"],
+                "count": ingredient["count"]
+            }
+            for ingredient in recipe["ingredients"]
+        ]
     return {"recipes": result, 
             "preference_text": preference_text}
+
+request = {
+    "products": ["Курица", "Картофель", "Морковь"],
+    "preference_text": "Хочу приготовить что-нибудь сытное и не слишком жирное",
+    "constraints": {
+        "dish_name": None,
+        "max_cooking_minutes": 60,
+        "excluded_ingredients": ["Молоко"]
+    }
+}
+result = search_recipes(request)
+print(result)
