@@ -9,6 +9,8 @@ def search_recipes(request):
 
 
     products = request["products"]
+    if not products:
+        return {"recipes": []}
     preference_text = request["preference_text"]
     constraints = request["constraints"]
 
