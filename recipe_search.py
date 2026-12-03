@@ -171,21 +171,3 @@ def search_recipes(request):
 
     result = rank_recipes(result)
     return {"recipes": result}
-
-request = {
-    "products": [
-        "Мука пшеничная",
-        "Вода",
-        "Соль"
-    ],
-    "preference_text": "",
-    "constraints": {
-        "dish_name": None,
-        "max_cooking_minutes": 30,
-        "excluded_ingredients": ["Молоко"]
-    }
-}
-
-result = search_recipes(request)
-
-print("Количество найденных рецептов:", len(result["recipes"]))
