@@ -106,6 +106,7 @@ def create_window():
 
     product_input = QLineEdit()
     product_input.setObjectName("productInput")
+    product_input.setPlaceholderText("Вводите продукты через запятую")
     add_button = QPushButton("Добавить")
     delete_button = QPushButton("Удалить")
     product_list = QListWidget()
@@ -127,47 +128,19 @@ def create_window():
     catalog_path = Path(__file__).with_name("products.json")
     known_products = load_known_products(catalog_path)
 
-    def split_products(text):
-        products = []
-
-        for part in text.split(","):
-            words = part.split()
-            found_products = []
-
-            while words:
-                for known_name in known_products:
-                    word_count = len(known_name.split())
-                    candidate = " ".join(words[:word_count])
-
-                    if candidate.casefold() == known_name:
-                        found_products.append(candidate)
-                        words = words[word_count:]
-                        break
-                else:
-                    found_products = [part.strip()]
-                    break
-
-            products.extend(found_products)
-
-        return products
-
     def add_product():
         already_exists = set()
         for index in range(product_list.count()):
             name = product_list.item(index).text()
             already_exists.add(name.casefold())
 
-        for part in split_products(product_input.text()):
-            name = part.strip()
-            if not name:
-                continue
-
-            key = name.casefold()
-            if key in already_exists:
+        for name in product_input.text().split(","):
+            name = " ".join(name.split()).casefold()
+            if not name or name in already_exists:
                 continue
 
             product_list.addItem(name)
-            already_exists.add(key)
+            already_exists.add(name)
 
         product_input.clear()
         
