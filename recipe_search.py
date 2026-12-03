@@ -9,12 +9,13 @@ def search_recipes(request):
 
 
     products = request["products"]
+    
     if not products:
         return {"recipes": []}
+    
     preference_text = request["preference_text"]
     constraints = request["constraints"]
 
-    dish_name = constraints["dish_name"]
     max_cooking_minutes = constraints["max_cooking_minutes"]
     excluded_ingredients = constraints["excluded_ingredients"]
 
@@ -105,4 +106,9 @@ def search_recipes(request):
         result.append(recipe)
 
     result = rank_recipes(result)
-    return {"recipes": result}
+    if result:
+        print(result[0])
+        print(type(result[0]))
+        print(result[0].keys())
+    return {"recipes": result, 
+            "preference_text": preference_text}
