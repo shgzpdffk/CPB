@@ -9,11 +9,14 @@ def search_recipes(request):
 
 
     products = request["products"]
+    preference_text = request["preference_text"]
     
     if not products:
-        return {"recipes": []}
+        return {
+            "recipes": [],
+            "preference_text": preference_text
+            }
     
-    preference_text = request["preference_text"]
     constraints = request["constraints"]
 
     max_cooking_minutes = constraints["max_cooking_minutes"]
@@ -59,7 +62,7 @@ def search_recipes(request):
 
         if recipe_id not in recipes:
             recipes[recipe_id] = {
-                "id": row[0],
+                "id": str(row[0]),
                 "title": row[1],
                 "description": row[2],
                 "cooking_time": row[3],
@@ -73,6 +76,18 @@ def search_recipes(request):
             })
 
     recipes = list(recipes.values())
+
+    for recipe in recipes:
+        cursor.execute("""
+            SELECT step_text
+            FROM recipe_steps
+            WHERE recipe_id = ?
+            ORDER BY step_no
+        """, (recipe["id"],))
+
+        steps = cursor.fetchall()
+
+        recipe["steps"] = [step[0] for step in steps]
 
     connection.close()
         
@@ -125,17 +140,26 @@ def search_recipes(request):
             }
             for ingredient in recipe["ingredients"]
         ]
-    return {"recipes": result, 
-            "preference_text": preference_text}
+    for recipe in result:
+        recipe["substitutions"] = []
+
+    for recipe in result:
+        recipe.pop("cooking_time", None)
+    
+    return {
+            "preference_text": preference_text,
+            "Количество": len(result)
+            }
 
 request = {
-    "products": ["Курица", "Картофель", "Морковь"],
-    "preference_text": "Хочу приготовить что-нибудь сытное и не слишком жирное",
+    "products": ["Курица", "Картофель", "Сыр", "Лук"],
+    "preference_text": "Хочу приготовить что-нибудь сытное",
     "constraints": {
         "dish_name": None,
-        "max_cooking_minutes": 60,
-        "excluded_ingredients": ["Молоко"]
+        "max_cooking_minutes": 30,
+        "excluded_ingredients": []
     }
 }
+
 result = search_recipes(request)
 print(result)
