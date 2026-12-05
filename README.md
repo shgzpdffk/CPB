@@ -1,4 +1,5 @@
 # CPB — локальный поиск рецептов
+ссылка на бд https://drive.google.com/file/d/1MrN4nZNixUm_UnfsAnyiBdDfMLCf_fvA/view?usp=sharing
 
 Десктопное приложение для поиска рецептов по имеющимся продуктам и пожеланию пользователя.
 
