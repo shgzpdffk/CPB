@@ -108,17 +108,8 @@ def ask_model(system_prompt: str, text: str, response_model: type[BaseModel],) -
     )
 
     response.raise_for_status()
-
+    
     data = response.json()
-    content = data["message"]["content"]
-
-    print("Файл парсера:", __file__, flush=True)
-    print("Модель:", data.get("model"), flush=True)
-    print("Системный промпт:", system_prompt, flush=True)
-    print("Текст запроса:", text, flush=True)
-    print("Сырой ответ модели:", content, flush=True)
-
-    return response_model.model_validate_json(content)
 
     if "error" in data:
         raise RuntimeError(f"Ошибка Ollama: {data['error']}")
