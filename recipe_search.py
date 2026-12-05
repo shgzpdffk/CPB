@@ -147,19 +147,7 @@ def search_recipes(request):
         recipe.pop("cooking_time", None)
     
     return {
-            "preference_text": preference_text,
-            "Количество": len(result)
-            }
-
-request = {
-    "products": ["Курица", "Картофель", "Сыр", "Лук"],
-    "preference_text": "Хочу приготовить что-нибудь сытное",
-    "constraints": {
-        "dish_name": None,
-        "max_cooking_minutes": 30,
-        "excluded_ingredients": []
+        "recipes": result,
+        "preference_text": preference_text,
     }
-}
 
-result = search_recipes(request)
-print(result)
