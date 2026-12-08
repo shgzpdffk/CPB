@@ -7,8 +7,22 @@ def search_recipes(request):
     connection = sqlite3.connect("recipes.sqlite3")     #подключение к базе данных
     cursor = connection.cursor()    #создание объекта, через который выполняем SQL-запросы
 
-
     products = request["products"]
+
+    cursor.execute("SELECT display_name FROM products")
+    db_products = cursor.fetchall()
+
+    product_lookup = {
+        name.strip().casefold(): name
+        for (name,) in db_products
+    }
+
+    products = [
+        product_lookup[product.strip().casefold()]
+        for product in products
+        if product.strip().casefold() in product_lookup
+    ]
+    
     preference_text = request["preference_text"]
     
     if not products:
@@ -107,7 +121,7 @@ def search_recipes(request):
 
         missing = []
         ingredients_names = {
-            ingredient["display_name"] for ingredient in recipe["ingredients"]
+            ingredient["display_name"].strip().lower() for ingredient in recipe["ingredients"]
         }
         for ingredient in ingredients_names:
             if ingredient.strip().lower() in SPICES:
@@ -151,13 +165,14 @@ def search_recipes(request):
             "Количество": len(result)
             }
 
+
 request = {
-    "products": ["Курица", "Картофель", "Сыр", "Лук"],
-    "preference_text": "Хочу приготовить что-нибудь сытное",
+    "products": ["Курица", "Яйцо", "Сыр", "Масло"],
+    "preference_text": "Хочу приготовить что-нибудь сытное на ужин",
     "constraints": {
         "dish_name": None,
-        "max_cooking_minutes": 30,
-        "excluded_ingredients": []
+        "max_cooking_minutes": None,
+        "excluded_ingredients": ["Огурец", "Томат", "Паприка"]
     }
 }
 
