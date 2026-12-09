@@ -43,7 +43,7 @@ SINONIM = {
 
 
 def search_recipes(request):
-    connection = sqlite3.connect("recipes.sqlite3")  #подключение к базе данных
+    connection = sqlite3.connect(r"C:\proga\CPB\CPB\recipes.sqlite3")  #подключение к базе данных
     cursor = connection.cursor()    #создание объекта, через который выполняем SQL-запросы
 
 
