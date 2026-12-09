@@ -1,6 +1,6 @@
 import requests
 import json
-SYSTEM_PROMPT_EXPLANATION = """
+RAG_PROMPT = """
 Ты помогаешь выбрать рецепт из предоставленных результатов поиска.
 
 Используй только сведения из переданных рецептов.
