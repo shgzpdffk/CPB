@@ -228,3 +228,4 @@ __marimo__/
 *.vscode
 recipes.sqlite3
 *.vscode
+/recipes.npz

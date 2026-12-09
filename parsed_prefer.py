@@ -99,7 +99,7 @@ def ask_model(system_prompt: str, text: str, response_model: type[BaseModel],) -
             "keep_alive": 0,
             "options": {
                 "temperature": 0,
-                "num_thread": 2,
+                "num_thread": 4,
                 "num_ctx": 4096,
                 "num_predict": 256,
                 "num_gpu": 0,

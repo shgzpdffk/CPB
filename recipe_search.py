@@ -9,6 +9,21 @@ def search_recipes(request):
 
 
     products = request["products"]
+
+    cursor.execute("SELECT display_name FROM products")
+    db_products = cursor.fetchall()
+
+    product_lookup = {
+        name.strip().casefold(): name
+        for (name,) in db_products
+    }
+
+    products = [
+        product_lookup[product.strip().casefold()]
+        for product in products
+        if product.strip().casefold() in product_lookup
+    ]
+
     preference_text = request["preference_text"]
     
     if not products:
@@ -48,7 +63,7 @@ def search_recipes(request):
         FROM recipe_ingredients AS ri
         JOIN products AS p
             ON ri.product_id = p.product_id
-        WHERE p.display_name IN ({placeholders})
+        WHERE p.display_name IN ({placeholders}) 
     )
     ORDER BY r.recipe_id, ri.ingredient_no
 """, products)

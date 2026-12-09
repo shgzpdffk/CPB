@@ -5,8 +5,9 @@ from parsed_prefer import zapros_preprocess
 import asyncio
 from semantic_search import SemanticRanker
 from functools import lru_cache
+from RAG import explain_recipes
 @lru_cache(maxsize=1)
-def get_ranker():
+def get_ranker(): 
     return SemanticRanker()
 
 
@@ -37,12 +38,12 @@ class SearchWorker(QThread):
                     }
                 ),
             }
-            print("Запрос после парсера:", search_request)
+
             response = fetch_recipes(search_request)
-            print("После SQL рецептов:", len(response["recipes"]), flush=True)
+
 
             if response["recipes"]:
-                print("Загрузка E5 и семантический поиск...", flush=True)
+
 
                 response["recipes"] = get_ranker().rank(
                     preference_text=wish,
@@ -50,7 +51,17 @@ class SearchWorker(QThread):
                     top_k=5,
                 )
 
-                print("Семантический поиск завершён", flush=True)
+                context = [
+                        {
+                            "title": recipe["title"],
+                            "description": recipe.get("description"),
+                            "ingredients": recipe["ingredients"],
+                            "missing_required": recipe["missing_required"],
+                        }
+                        for recipe in response["recipes"]
+                ]
+                response["summary"] = explain_recipes(wish=wish,products=corrected.ingredients,context=context)
+
 
         except Exception as error:
             self.failed.emit(str(error))

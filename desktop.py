@@ -288,7 +288,7 @@ def create_window():
 
     def show_recipes(response):
         recipes = response["recipes"]
-
+        print("Пояснение, пришедшее в GUI:", response.get("summary"))
         
         if not recipes:
             empty_label = QLabel("По этим продуктам и условиям рецептов не найдено")
@@ -296,7 +296,17 @@ def create_window():
             results_layout.addWidget(empty_label)
             pages.setCurrentWidget(results)
             return
-
+        summary = response.get("summary", "")
+# отображение суммарного текста где раг + рецепты
+        if summary:
+            summary_label = QLabel(summary)
+            summary_label.setTextFormat(Qt.TextFormat.PlainText)
+            summary_label.setWordWrap(True)
+            summary_label.setTextInteractionFlags(
+                Qt.TextInteractionFlag.TextSelectableByMouse
+            )
+            results_layout.addWidget(summary_label)
+# конец отображение суммарного текста где раг + рецепты
         for recipe in recipes:
             title = recipe["title"].replace("&", "&&")
             card = QGroupBox(title)
