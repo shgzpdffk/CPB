@@ -1,15 +1,54 @@
 from ranking import rank_recipes
 import sqlite3
 from spices import SPICES
+from expand_func import expand_func
+
+
+SINONIM = {
+    "кабачок": [
+        "Кабачок",
+        "Цуккини"
+    ],
+
+    "острый перец": [
+        "Перец чили",
+        "Перец красный жгучий",
+        "Перец кайен"
+    ],
+
+    "сладкий перец": [
+        "Перец болгарский",
+        "Перец сладкий",
+        "Перец сладкий красный",
+        "Перец сладкий желтый",
+        "Перец сладкий зеленый"
+    ],
+
+    "растительное масло": [
+        "Масло растительное",
+        "Масло подсолнечное"
+    ],
+
+    "лук репчатый": [
+        "Лук репчатый",
+        "Лук белый"
+    ],
+
+    "сахар": [
+        "Сахар",
+        "Сахар гранулированный"
+    ]
+}
+
 
 
 def search_recipes(request):
-    connection = sqlite3.connect(r"C:\proga\CPB\CPB\recipes.sqlite3")  #подключение к базе данных
+    connection = sqlite3.connect("recipes.sqlite3")  #подключение к базе данных
     cursor = connection.cursor()    #создание объекта, через который выполняем SQL-запросы
 
 
-    products = request["products"]
-
+    products = expand_func(request["products"])
+    
     cursor.execute("SELECT display_name FROM products")
     db_products = cursor.fetchall()
 
@@ -165,4 +204,3 @@ def search_recipes(request):
         "recipes": result,
         "preference_text": preference_text,
     }
-
