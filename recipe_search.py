@@ -144,14 +144,14 @@ def search_recipes(request):
     db_products = cursor.fetchall()
 
     product_lookup = {
-        name.strip().casefold(): name
+        name.strip().lower(): name
         for (name,) in db_products
     }
 
     products = [
-        product_lookup[product.strip().casefold()]
+        product_lookup[product.strip().lower()]
         for product in products
-        if product.strip().casefold() in product_lookup
+        if product.strip().lower() in product_lookup
     ]
 
     preference_text = request["preference_text"]
