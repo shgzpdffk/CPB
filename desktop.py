@@ -103,19 +103,27 @@ def create_window():
     form_layout.addWidget(wish_input)
     form_layout.addWidget(search_button)
 
+    def split_products(text):
+        products = []
+        for part in text.split(','):
+            name = ' '.join(part.split())
+            if name:
+                products.append(name)
+        return products
+
     def add_product():
         already_exists = set()
         for index in range(product_list.count()):
             name = product_list.item(index).text()
             already_exists.add(name.casefold())
 
-        for name in product_input.text().split(","):
-            name = " ".join(name.split()).casefold()
-            if not name or name in already_exists:
+        for name in split_products(product_input.text()):
+            key = name.casefold()
+            if key in already_exists:
                 continue
 
             product_list.addItem(name)
-            already_exists.add(name)
+            already_exists.add(key)
 
         product_input.clear()
         
@@ -180,6 +188,7 @@ def create_window():
 
         search_button.setEnabled(False)
         search_button.setText("Ищем рецепты...")
+        add_product()
         load_recipes()
 
     def finish_search():
@@ -236,7 +245,6 @@ def create_window():
 
     def show_recipes(response):
         recipes = response["recipes"]
-
         
         if not recipes:
             empty_label = QLabel("По этим продуктам и условиям рецептов не найдено")
@@ -244,7 +252,17 @@ def create_window():
             results_layout.addWidget(empty_label)
             pages.setCurrentWidget(results)
             return
-
+        summary = response.get("summary", "")
+# отображение суммарного текста где раг + рецепты
+        if summary:
+            summary_label = QLabel(summary)
+            summary_label.setTextFormat(Qt.TextFormat.PlainText)
+            summary_label.setWordWrap(True)
+            summary_label.setTextInteractionFlags(
+                Qt.TextInteractionFlag.TextSelectableByMouse
+            )
+            results_layout.addWidget(summary_label)
+# конец отображение суммарного текста где раг + рецепты
         for recipe in recipes:
             title = recipe["title"].replace("&", "&&")
             card = QGroupBox(title)
