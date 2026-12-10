@@ -19,28 +19,6 @@ from PySide6.QtWidgets import (
 )
 
 
-def load_known_products(catalog_path):
-    with catalog_path.open(encoding="utf-8") as catalog_file:
-        catalog = json.load(catalog_file)
-
-    if not isinstance(catalog, dict) or not isinstance(catalog.get("products"), list):
-        raise ValueError("В справочнике products.json нужен список products")
-
-    names = set()
-    for name in catalog["products"]:
-        if not isinstance(name, str):
-            raise ValueError("Названия продуктов в справочнике должны быть строками")
-
-        normalized_name = " ".join(name.split()).casefold()
-        if not normalized_name:
-            raise ValueError("В справочнике найдено пустое название продукта")
-
-        names.add(normalized_name)
-
-    # Сначала распознаём составные названия, затем короткие.
-    return sorted(names, key=lambda name: len(name.split()), reverse=True)
-
-
 def create_window():
     window = QWidget()
     window.setObjectName("recipeWindow")
@@ -106,6 +84,7 @@ def create_window():
 
     product_input = QLineEdit()
     product_input.setObjectName("productInput")
+    product_input.setPlaceholderText("Вводите продукты через запятую")
     add_button = QPushButton("Добавить")
     delete_button = QPushButton("Удалить")
     product_list = QListWidget()
@@ -124,50 +103,19 @@ def create_window():
     form_layout.addWidget(wish_input)
     form_layout.addWidget(search_button)
 
-    catalog_path = Path(__file__).with_name("products.json")
-    known_products = load_known_products(catalog_path)
-
-    def split_products(text):
-        products = []
-
-        for part in text.split(","):
-            words = part.split()
-            found_products = []
-
-            while words:
-                for known_name in known_products:
-                    word_count = len(known_name.split())
-                    candidate = " ".join(words[:word_count])
-
-                    if candidate.casefold() == known_name:
-                        found_products.append(candidate)
-                        words = words[word_count:]
-                        break
-                else:
-                    found_products = [part.strip()]
-                    break
-
-            products.extend(found_products)
-
-        return products
-
     def add_product():
         already_exists = set()
         for index in range(product_list.count()):
             name = product_list.item(index).text()
             already_exists.add(name.casefold())
 
-        for part in split_products(product_input.text()):
-            name = part.strip()
-            if not name:
-                continue
-
-            key = name.casefold()
-            if key in already_exists:
+        for name in product_input.text().split(","):
+            name = " ".join(name.split()).casefold()
+            if not name or name in already_exists:
                 continue
 
             product_list.addItem(name)
-            already_exists.add(key)
+            already_exists.add(name)
 
         product_input.clear()
         
@@ -288,7 +236,7 @@ def create_window():
 
     def show_recipes(response):
         recipes = response["recipes"]
-        print("Пояснение, пришедшее в GUI:", response.get("summary"))
+
         
         if not recipes:
             empty_label = QLabel("По этим продуктам и условиям рецептов не найдено")
@@ -296,17 +244,7 @@ def create_window():
             results_layout.addWidget(empty_label)
             pages.setCurrentWidget(results)
             return
-        summary = response.get("summary", "")
-# отображение суммарного текста где раг + рецепты
-        if summary:
-            summary_label = QLabel(summary)
-            summary_label.setTextFormat(Qt.TextFormat.PlainText)
-            summary_label.setWordWrap(True)
-            summary_label.setTextInteractionFlags(
-                Qt.TextInteractionFlag.TextSelectableByMouse
-            )
-            results_layout.addWidget(summary_label)
-# конец отображение суммарного текста где раг + рецепты
+
         for recipe in recipes:
             title = recipe["title"].replace("&", "&&")
             card = QGroupBox(title)
