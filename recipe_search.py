@@ -7,6 +7,7 @@ def search_recipes(request):
     connection = sqlite3.connect(r"C:\proga\CPB\CPB\recipes.sqlite3")  #подключение к базе данных
     cursor = connection.cursor()    #создание объекта, через который выполняем SQL-запросы
     products = expand_func(request["products"])
+
     cursor.execute("SELECT display_name FROM products")
     db_products = cursor.fetchall()
 
@@ -152,12 +153,12 @@ def search_recipes(request):
             }
             for ingredient in recipe["ingredients"]
         ]
-    for recipe in result:
-        recipe["substitutions"] = [] # не используется
 
     for recipe in result:
         recipe.pop("cooking_time", None)
-    
+
+
+    print("че происходит")
     return {
         "recipes": result,
         "preference_text": preference_text,
