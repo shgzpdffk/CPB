@@ -6,9 +6,9 @@ import asyncio
 from semantic_search import SemanticRanker
 from functools import lru_cache
 from RAG import explain_recipes
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=1)  #запоминаем ссылку в кеш чтобы завого не запускать 
 def get_ranker(): 
-    return SemanticRanker()
+    return SemanticRanker() # создание экземпляра класса
 
 
 class SearchWorker(QThread):
@@ -58,7 +58,7 @@ class SearchWorker(QThread):
                             "ingredients": recipe["ingredients"],
                             "missing_required": recipe["missing_required"],
                         }
-                        for recipe in response["recipes"]
+                        for recipe in response["recipes"][:1]
                 ]
                 response["summary"] = explain_recipes(wish=wish,products=corrected.ingredients,context=context)
 

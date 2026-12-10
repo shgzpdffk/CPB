@@ -1,5 +1,14 @@
-
 SINONIM = {
+    "яйцо": [
+        "яйцо куриное",
+        "куриное яйцо",
+        "яйцо перепелиное"
+    ],
+    "сыр": [
+        "сыр твердый",
+        "сыр плавленый",
+        "сыр голландский"
+    ],
     "кабачок": [
         "Кабачок",
         "Цуккини"
@@ -35,15 +44,16 @@ SINONIM = {
     ]
 }
 
+
 def expand_func(products):
     expanded = set()
 
     for product in products:
-        product = product.strip().lower()
+        product = product.strip().casefold()
 
         if product in SINONIM:
             expanded.update(
-                item.lower()
+                item.casefold()
                 for item in SINONIM[product]
             )
         else:
