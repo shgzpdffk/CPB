@@ -158,9 +158,8 @@ def search_recipes(request):
         recipe.pop("cooking_time", None)
 
 
-    print("че происходит")
+
     return {
         "recipes": result,
         "preference_text": preference_text,
     }
-
