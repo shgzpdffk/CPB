@@ -39,11 +39,11 @@ def expand_func(products):
     expanded = set()
 
     for product in products:
-        product = product.strip().casefold()
+        product = product.strip().lower()
 
         if product in SINONIM:
             expanded.update(
-                item.casefold()
+                item.lower()
                 for item in SINONIM[product]
             )
         else:
