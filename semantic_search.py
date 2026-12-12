@@ -23,12 +23,12 @@ class SemanticRanker:
             raise ValueError("top_k должен быть больше нуля")
 
         if not candidates or not preference_text.strip():
-            return candidates[:top_k]
+            return candidates[:top_k] #обработка, если кандидаты не подошли или их нет 
 
         rows = [
             self.row_by_id[str(recipe["id"])]
             for recipe in candidates
-        ]
+        ] #генератор рецептов в финальных кандидатов 
 
         query_vector = self.model.encode(
             "query: " + preference_text,
@@ -36,7 +36,7 @@ class SemanticRanker:
             convert_to_numpy=True,
         )
 
-        scores = self.vectors[rows] @ query_vector
-        order = np.argsort(-scores, kind="stable")[:top_k]
+        scores = self.vectors[rows] @ query_vector #@ - матричное умножение (насколько подошел кандидат)
+        order = np.argsort(-scores, kind="stable")[:top_k] #меняем знак, чтобы первыми шли самые высокие оценки
 
-        return [candidates[int(i)] for i in order]
+        return [candidates[int(i)] for i in order] #преобразуем в int из типа np

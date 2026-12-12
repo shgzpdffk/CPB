@@ -27,7 +27,7 @@ def load_encoder():
         device="cpu",
     )
 
-    model.max_seq_length = 512
+    model.max_seq_length = 512 #явное указание лимита, вообще 512 по дефолту стоит у этой модели (512 токенов на один входной текст)
     return model
 
 
@@ -72,16 +72,16 @@ def main():
 
     vectors = load_encoder().encode(
         texts,
-        batch_size=8,
-        normalize_embeddings=True,
+        batch_size=8,#берет по 8 кусков максимум
+        normalize_embeddings=True, #приведение к единичной длине для рассчета скалярного произведения
         convert_to_numpy=True,
         show_progress_bar=True,
-    )
+    ) #превращение текста в вектор
 
     np.savez(
         INDEX_PATH,
-        recipe_ids=np.asarray(ids),
-        vectors=vectors.astype(np.float32),
+        recipe_ids=np.asarray(ids), #id выгружаются как массив numpy
+        vectors=vectors.astype(np.float32), #векторам присваиваем тип флоат32
     )
 
     print("Индекс сохранён:", INDEX_PATH)

@@ -222,9 +222,9 @@ def create_window():
             request["wish"] = wish
 
         while results_layout.count():
-            widget = results_layout.takeAt(0).widget()
-            widget.hide()
-            widget.deleteLater()
+            widget = results_layout.takeAt(0).widget() #берем элемент по индексу, на каждом проходе элемент вычитается
+            widget.hide() #скрываем его 
+            widget.deleteLater() #планируем удаление виджета
 
         pages.setCurrentWidget(results)
 
@@ -292,12 +292,12 @@ def create_window():
     search_button.clicked.connect(search_recipes)
     QApplication.instance().aboutToQuit.connect(wait_for_search)
     style_path = Path(__file__).with_name("style.qss")
-    window.setStyleSheet(style_path.read_text(encoding="utf-8"))
+    window.setStyleSheet(style_path.read_text(encoding="utf-8")) #устанавливаем стиль из внешнего файла
     return window
 
 
 if __name__ == "__main__":
-    app = QApplication(sys.argv)
+    app = QApplication(sys.argv) #sys.argv - список аргументов командной строки для запуска скрипта 
     window = create_window()
     window.show()
     sys.exit(app.exec())

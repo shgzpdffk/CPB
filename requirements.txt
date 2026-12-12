@@ -1,0 +1,6 @@
+PySide6
+ollama
+pydantic>=2
+python-dotenv
+numpy
+sentence-transformers

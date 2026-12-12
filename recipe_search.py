@@ -2,9 +2,10 @@ from ranking import rank_recipes
 import sqlite3
 from spices import SPICES
 from expand_func import expand_func
+from pathlib import Path
 
 def search_recipes(request):
-    connection = sqlite3.connect(r"C:\proga\CPB\CPB\recipes.sqlite3")  #подключение к базе данных
+    connection = sqlite3.connect(Path(__file__).resolve().with_name("recipes.sqlite3"))  #подключение к базе данных
     cursor = connection.cursor()    #создание объекта, через который выполняем SQL-запросы
     products = expand_func(request["products"])
 

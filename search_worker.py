@@ -11,13 +11,13 @@ def get_ranker():
     return SemanticRanker() # создание экземпляра класса
 
 
-class SearchWorker(QThread):
-    succeeded = Signal(dict)
+class SearchWorker(QThread): #наследование от QThread 
+    succeeded = Signal(dict) #сигнал - уведомление, которое передается другим частям программы
     failed = Signal(str)
 
     def __init__(self, request):
-        super().__init__()
-        self.request = request
+        super().__init__() #инициализация QThread и подготовка к работе
+        self.request = request #присвоение запроса 
 
     def run(self):
         try:
